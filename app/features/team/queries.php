@@ -71,7 +71,8 @@ function team_members(PDO $pdo, string $q = '', ?int $departmentId = null, strin
 
 function find_team_member(PDO $pdo, int $memberId): ?array
 {
-    $st = $pdo->prepare('SELECT * FROM mcp_team_directory WHERE member_id = :id');
+    // landing_page (db/198) is read beside the view, which does not carry it.
+    $st = $pdo->prepare('SELECT d.*, (SELECT m.landing_page FROM members m WHERE m.id = d.member_id) AS landing_page FROM mcp_team_directory d WHERE d.member_id = :id');
     $st->execute(['id' => $memberId]);
     return ($r = $st->fetch()) === false ? null : $r;
 }

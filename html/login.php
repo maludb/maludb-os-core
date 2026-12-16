@@ -80,4 +80,5 @@ if ($member['totp_enabled_at'] !== null) {
 }
 
 establish_session($pdo, $member, 'password');
-redirect($next);   // JSON mode: {ok, location} — see redirect()
+require_once dirname(__DIR__) . '/app/features/team/landing.php';
+redirect(after_sign_in($pdo, $member, $next));   // JSON mode: {ok, location} — see redirect()

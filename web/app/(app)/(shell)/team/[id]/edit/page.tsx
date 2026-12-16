@@ -68,6 +68,14 @@ export default async function MemberAccessPage({ params, searchParams }: { param
                           {timezones.map((tz) => <option value={tz} key={tz}>{tz}</option>)}
                         </select>
                       </div>
+                      <div className="mb-3">
+                        <label className="form-label fs-12" htmlFor="member-form-field-landing_page">Landing page</label>
+                        <input type="text" className="form-control" id="member-form-field-landing_page" name="landing_page"
+                               defaultValue={m.landing_page ?? ""} maxLength={500} placeholder="/launcher or https://cidery.example.com"
+                               autoComplete="off" spellCheck={false} />
+                        <div className="form-text">Where they go after signing in: a page here, or the address of an installed
+                          application (they arrive in it signed in). Empty for the usual first page.</div>
+                      </div>
                       <div className="form-text mb-2">Their email ({m.email ?? "none"}) is how they sign in; they change it themselves.</div>
                       <SubmitButton className="btn btn-primary" id="member-edit-details-save">Save details</SubmitButton>
                     </ActionForm>

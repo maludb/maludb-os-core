@@ -67,6 +67,12 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                     <dt className="col-5 text-muted fs-12">Job title</dt><dd className="col-7">{m.job_title ?? "—"}</dd>
                     <dt className="col-5 text-muted fs-12">Status</dt><dd className="col-7">{m.status ?? "—"}</dd>
                     <dt className="col-5 text-muted fs-12">Timezone</dt><dd className="col-7">{m.timezone ?? "—"}</dd>
+                    {m.kind === "human" && (
+                      <>
+                        <dt className="col-5 text-muted fs-12">Landing page</dt>
+                        <dd className="col-7 text-break" id="member-view-landing-page">{m.landing_page ?? "—"}</dd>
+                      </>
+                    )}
                     <dt className="col-5 text-muted fs-12">2FA</dt>
                     <dd className="col-7">
                       {m.has_2fa === null ? "—" : m.has_2fa

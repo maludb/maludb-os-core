@@ -61,4 +61,5 @@ if (!$ok) {
 
 establish_session($pdo, $member, 'password+2fa');
 log_activity($pdo, 'auth.login_2fa', 'member', (int) $member['id']);
-redirect($next);   // JSON mode: {ok, location} — see redirect()
+require_once dirname(__DIR__, 2) . '/app/features/team/landing.php';
+redirect(after_sign_in($pdo, $member, $next));   // JSON mode: {ok, location} — see redirect()

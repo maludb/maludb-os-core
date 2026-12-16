@@ -54,6 +54,7 @@ function present_team_member(array $m, string $viewerTz): array
         'status' => $m['status'] ?? null,
         'timezone' => $m['timezone'] ?? null,
         'phone' => ($m['phone'] ?? '') !== '' ? (string) $m['phone'] : null,
+        'landing_page' => ($m['landing_page'] ?? '') !== '' ? (string) $m['landing_page'] : null,
         'has_2fa' => isset($m['has_2fa']) ? (bool) $m['has_2fa'] : null,
         'last_login_display' => $lastLogin !== '' ? $lastLogin : null,
     ];

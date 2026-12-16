@@ -15,6 +15,8 @@ export const metadata: Metadata = { title: "Invitations · People & access" };
  * Screen `invitations` — invite people and manage the invitations still pending. Data:
  * GET /team/invitations (admin; a dept-admin sees and sends only into departments they
  * administer). The first screen built after the React cut-over: no PHP template exists for it.
+ * "Add someone now" (2026-12-15, POST /team/add.php) creates the account at once with a first
+ * password and sends no email — the same gate and the same grants as an invitation.
  */
 export default async function InvitationsPage() {
   const timeZone = (await getSession()).member?.timezone ?? "UTC";
@@ -30,7 +32,7 @@ export default async function InvitationsPage() {
         <div className="main-content" data-screen="invitations">
           <div className="row">
             <div className="col-lg-4">
-              <div className="card stretch stretch-full" id="invitations-send-card">
+              <div className="card" id="invitations-send-card">
                 <div className="card-header"><h5 className="card-title">Invite someone</h5></div>
                 <div className="card-body">
                   <ActionForm path="/team/invitations/save.php" id="invitation-send-form" resetOnSuccess>
@@ -63,6 +65,57 @@ export default async function InvitationsPage() {
                     </SubmitButton>
                     <p className="fs-12 text-muted mt-3 mb-0">
                       The link in the email lets them choose a password. It works for {data.ttl_days} days, once.
+                    </p>
+                  </ActionForm>
+                </div>
+              </div>
+
+              <div className="card" id="member-add-card">
+                <div className="card-header"><h5 className="card-title">Add someone now</h5></div>
+                <div className="card-body">
+                  <ActionForm path="/team/add.php" id="member-add-form" follow>
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="member-add-field-display_name">Name</label>
+                      <input type="text" name="display_name" id="member-add-field-display_name" className="form-control" required
+                             maxLength={120} autoComplete="off" />
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="member-add-field-email">Email</label>
+                      <input type="email" name="email" id="member-add-field-email" className="form-control" required
+                             maxLength={254} autoComplete="off" placeholder="name@example.com" />
+                      <div className="form-text">What they sign in with. Nothing is sent to it.</div>
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="member-add-field-business-role">They will be</label>
+                      <select name="business_role" id="member-add-field-business-role" className="form-select" defaultValue="user">
+                        {options.business_roles.map((r) => <option value={r.id} key={r.id}>{r.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="member-add-field-department">Department</label>
+                      <select name="department" id="member-add-field-department" className="form-select"
+                              defaultValue="" required={!can.invite_without_department}>
+                        <option value="">{can.invite_without_department ? "No department yet" : "Choose a department…"}</option>
+                        {options.departments.map((d) => <option value={d.id} key={d.id}>{d.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="member-add-field-password">First password</label>
+                      <input type="text" name="password" id="member-add-field-password" className="form-control" required
+                             minLength={12} maxLength={72} autoComplete="off" spellCheck={false} />
+                      <div className="form-text">At least 12 characters. Give it to them yourself; they change it under their own settings.</div>
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="member-add-field-landing_page">Landing page <span className="text-muted">(optional)</span></label>
+                      <input type="text" name="landing_page" id="member-add-field-landing_page" className="form-control"
+                             maxLength={500} autoComplete="off" spellCheck={false} placeholder="/launcher or https://cidery.example.com" />
+                      <div className="form-text">Where they go after signing in: a page here, or an installed application&apos;s address.</div>
+                    </div>
+                    <SubmitButton className="btn btn-primary" id="member-add-btn">
+                      <i className="feather-user-plus me-2"></i>Add without an invitation
+                    </SubmitButton>
+                    <p className="fs-12 text-muted mt-3 mb-0">
+                      The account exists at once. Access to each application is still granted on that application&apos;s Access tab.
                     </p>
                   </ActionForm>
                 </div>
