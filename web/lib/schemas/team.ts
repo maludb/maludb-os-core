@@ -22,6 +22,8 @@ export const teamMember = teamMemberRow.extend({
   status: z.string().nullable(),
   timezone: z.string().nullable(),
   phone: z.string().nullable().default(null),
+  /** db/187: where sign-in takes them — a path here or an installed application's address. */
+  landing_page: z.string().nullable().default(null),
   has_2fa: z.boolean().nullable(),
   last_login_display: z.string().nullable(),
 });

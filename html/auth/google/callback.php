@@ -130,4 +130,5 @@ if ($member['totp_enabled_at'] !== null) {
 }
 
 establish_session($pdo, $member, 'google');
-redirect($next);
+require_once dirname(__DIR__, 3) . '/app/features/team/landing.php';
+redirect(after_sign_in($pdo, $member, $next));

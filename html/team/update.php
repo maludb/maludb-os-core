@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Action `member_update` — log `member.update`. Gate: admin (app_can_admin_member — the super-admin, or
  * an admin of a department the person is in). A person's details as the operating system keeps them:
- * display_name, job_title, phone, timezone; only what is sent changes. People only — agents are
+ * display_name, job_title, phone, timezone, landing_page (db/187: where sign-in takes them); only what is sent changes. People only — agents are
  * maintained in Agent HR. Undo: set the prior values (the log's `before`).
  */
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
@@ -33,7 +33,7 @@ if ($errors !== []) {
 check_approval($pdo, 'member_update', 'member.update', 'Update ' . $member['display_name'],
     ['member' => $memberId] + $fields, 'member', $memberId);
 
-$before = array_intersect_key($member, $fields);
+$before = array_intersect_key($member + ['landing_page' => member_landing_page($pdo, $memberId)], $fields);
 update_member_details($pdo, $memberId, $fields);
 log_activity($pdo, 'member.update', 'member', $memberId, ['before' => $before, 'after' => $fields]);
 $did = 'Updated ' . ($fields['display_name'] ?? $member['display_name']);

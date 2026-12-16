@@ -9,7 +9,9 @@ declare(strict_types=1);
  * change feed within a minute. Agents are maintained in Agent HR, never here.
  */
 
-const MEMBER_DETAIL_FIELDS = ['display_name', 'job_title', 'phone', 'timezone'];
+require_once __DIR__ . '/landing.php';
+
+const MEMBER_DETAIL_FIELDS = ['display_name', 'job_title', 'phone', 'timezone', 'landing_page'];
 
 /** [fields, errors] for member_update — only what was sent changes. */
 function member_detail_fields_from_request(): array
@@ -35,8 +37,14 @@ function member_detail_fields_from_request(): array
             $fields[$k] = $fields[$k] === '' ? null : $fields[$k];
         }
     }
+    if (array_key_exists('landing_page', $fields)) {
+        [$fields['landing_page'], $problem] = landing_page_from_input(db(), (string) $fields['landing_page']);
+        if ($problem !== null) {
+            $errors[] = $problem;
+        }
+    }
     if ($fields === [] && $errors === []) {
-        $errors[] = 'Nothing to change: send display_name, job_title, phone or timezone.';
+        $errors[] = 'Nothing to change: send display_name, job_title, phone, timezone or landing_page.';
     }
     return [$fields, $errors];
 }
