@@ -1,6 +1,6 @@
 # Add a person directly, and a person's landing page
 
-*Built 2026-12-15. Schema: `db/187_member_landing_page.sql` (applied to this host's `certstudy` database).*
+*Built 2026-12-15. Schema: `db/198_member_landing_page.sql` (applied to this host's `certstudy` database).*
 
 ## Add someone now — action `member_add`, log `member.add`
 

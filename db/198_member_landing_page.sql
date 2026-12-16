@@ -1,4 +1,4 @@
--- 187_member_landing_page.sql — where a person lands after signing in (2026-12-15; docs/build-specs/member-add-and-landing.md).
+-- 198_member_landing_page.sql — where a person lands after signing in (2026-12-15; docs/build-specs/member-add-and-landing.md).
 --
 -- members.landing_page: the URL a person is taken to when they sign in with nowhere particular to go (no ?next=).
 -- Either a path of the operating system ("/launcher", "/team") or the address of an installed application

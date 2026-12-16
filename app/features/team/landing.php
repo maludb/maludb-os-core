@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * A person's landing page (db/187, 2026-12-15): where sign-in takes them when they asked for nowhere in particular.
+ * A person's landing page (db/198, 2026-12-15): where sign-in takes them when they asked for nowhere in particular.
  *
  * members.landing_page holds what the administrator typed — a path of the operating system ("/launcher") or the
  * address of an installed application ("https://cidery.example.com"). Sign-in only ever redirects to a path of this

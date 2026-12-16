@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Action `member_update` — log `member.update`. Gate: admin (app_can_admin_member — the super-admin, or
  * an admin of a department the person is in). A person's details as the operating system keeps them:
- * display_name, job_title, phone, timezone, landing_page (db/187: where sign-in takes them); only what is sent changes. People only — agents are
+ * display_name, job_title, phone, timezone, landing_page (db/198: where sign-in takes them); only what is sent changes. People only — agents are
  * maintained in Agent HR. Undo: set the prior values (the log's `before`).
  */
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
