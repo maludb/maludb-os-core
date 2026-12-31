@@ -204,7 +204,9 @@ function present_my_settings(array $m, array $tokens, string $recordsUrl, string
             'notify_exam' => !empty($m['notify_exam']),
             'notify_digest' => !empty($m['notify_digest']),
         ],
-        'security' => ['enabled' => ($m['totp_enabled_at'] ?? null) !== null],
+        'security' => ['enabled' => ($m['totp_enabled_at'] ?? null) !== null,
+                       // Whether there is a password to ask for — never the hash (Google-only accounts have none).
+                       'has_password' => ($m['password_hash'] ?? null) !== null],
         'tokens' => array_map(static fn (array $t): array => [
             'id' => (int) $t['id'],
             'label' => (string) $t['label'],

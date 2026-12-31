@@ -116,3 +116,54 @@ function settings_section_html(PDO $pdo, int $memberId, string $section, array $
             return view('settings/partials/profile.php', ['m' => $m, 'timezones' => timezone_identifiers_list()] + $extra);
     }
 }
+
+/**
+ * The signed-in person changes their own password (Settings → Security; an application's own
+ * settings through POST /api/v1/apps/password.php). The current password is asked for whenever
+ * there is one — a session alone never changes a password. An account that only ever signed in
+ * with Google has none, and may add one from a kernel session ($allowFirst); an application may
+ * not. A wrong current password counts against the sign-in limit (login_attempts), so this form
+ * is no faster a guessing oracle than the login page. Returns the refusals; [] = changed.
+ */
+function change_member_password(PDO $pdo, array $member, string $current, string $new, string $confirm,
+                                bool $allowFirst = true, array $logExtra = []): array
+{
+    $id = (int) $member['id'];
+    $email = (string) $member['email'];
+    $ip = client_ip();
+    $hash = $member['password_hash'] ?? null;
+    if ($hash === null && !$allowFirst) {
+        return ['This account signs in with Google and has no password. Add one in the operating system\'s Settings.'];
+    }
+    if ($hash !== null) {
+        if (too_many_attempts($pdo, $email, $ip)) {
+            return ['Too many attempts. Please wait a few minutes and try again.'];
+        }
+        if (!password_verify($current, (string) $hash)) {
+            record_attempt($pdo, $email, $ip, false);
+            log_activity($pdo, 'auth.password_change_failed', 'member', $id, $logExtra);
+            return ['The current password is not correct.'];
+        }
+    }
+    $errors = validate_password($new);
+    if ($new !== $confirm) {
+        $errors[] = 'The new passwords do not match.';
+    }
+    if ($errors === [] && $hash !== null && password_verify($new, (string) $hash)) {
+        $errors[] = 'The new password must differ from the current one.';
+    }
+    if ($errors !== []) {
+        return $errors;
+    }
+    $st = $pdo->prepare('UPDATE members SET password_hash = :h WHERE id = :id');
+    $st->execute(['h' => hash_password($new), 'id' => $id]);
+    if ($st->rowCount() !== 1) {
+        error_log('change_member_password: no row updated for member ' . $id);
+        return ['We could not change your password. Please try again.'];
+    }
+    // Reset links mailed before this change die with the old password.
+    $pdo->prepare('UPDATE password_reset_tokens SET used_at = now() WHERE member_id = :m AND used_at IS NULL')
+        ->execute(['m' => $id]);
+    log_activity($pdo, 'auth.password_changed', 'member', $id, $logExtra);
+    return [];
+}
