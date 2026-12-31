@@ -94,7 +94,7 @@ export type DefaultApplication = z.infer<typeof defaultApplication>;
 export const mySettings = z.object({
   profile: z.object({ display_name: z.string(), timezone: z.string(), organization: z.string(), bio: z.string() }),
   notifications: z.object({ notify_reply: z.boolean(), notify_event: z.boolean(), notify_exam: z.boolean(), notify_digest: z.boolean() }),
-  security: z.object({ enabled: z.boolean() }),
+  security: z.object({ enabled: z.boolean(), has_password: z.boolean().default(true) }),
   tokens: z.array(z.object({ id: z.number().int(), label: z.string(), last_used_at: z.string().nullable(), created_at: z.string().nullable() })),
   mcp: z.object({ records_url: z.string(), activity_url: z.string() }),
   /** db/187: the person's enrolled MaluOS desks (Settings → Desks); a code value is never in a read. */

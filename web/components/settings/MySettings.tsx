@@ -15,7 +15,7 @@ import { settingsSecret, type SecretAnswer } from "./secretActions";
 
 const NAV: [Data["section"], string, string][] = [
   ["profile", "feather-user", "Profile"], ["notifications", "feather-bell", "Notifications"],
-  ["security", "feather-shield", "Security (2FA)"], ["tokens", "feather-key", "AI access (MCP)"],
+  ["security", "feather-shield", "Security"], ["tokens", "feather-key", "AI access (MCP)"],
   ["desks", "feather-monitor", "Desks"],
 ];
 
@@ -68,7 +68,7 @@ export default function MySettings({ data, timeZone, isSuperAdmin = false }: { d
             <div id="settings-content">
               {data.section === "profile" && <Profile data={data} />}
               {data.section === "notifications" && <Notifications data={data} />}
-              {data.section === "security" && <Security data={data} />}
+              {data.section === "security" && <><Password data={data} /><Security data={data} /></>}
               {data.section === "tokens" && <Tokens data={data} timeZone={timeZone} />}
               {data.section === "desks" && <Desks data={data} timeZone={timeZone} />}
             </div>
@@ -152,6 +152,32 @@ function useSecret() {
       if (next.status === "ok") router.refresh();
     });
   return { answer, pending, run };
+}
+
+/** Change (or, for a Google-only account, add) the sign-in password — POST /settings/password.php. */
+function Password({ data }: { data: Data }) {
+  const has = data.security.has_password;
+  const field = (name: string, id: string, label: string, autoComplete: string) => (
+    <div className="row mb-3"><label className="col-lg-3 col-form-label" htmlFor={id}>{label}</label>
+      <div className="col-lg-9"><input type="password" name={name} id={id} className="form-control" style={{ maxWidth: "340px" }}
+        autoComplete={autoComplete} required minLength={name === "current_password" ? undefined : 12} maxLength={72} /></div></div>
+  );
+  return (
+    <div className="mb-3">
+      <Section title={has ? "Change password" : "Add a password"}>
+        {!has && <p className="fs-13 text-muted">This account signs in with Google. Add a password to sign in with your email as well.</p>}
+        <ActionForm path="/settings/password.php" resetOnSuccess renderState={notice} id="settings-password-form">
+          {has && field("current_password", "settings-password-current", "Current password", "current-password")}
+          {field("new_password", "settings-password-new", "New password", "new-password")}
+          {field("confirm_password", "settings-password-confirm", "Repeat new password", "new-password")}
+          <div className="row"><div className="col-lg-9 offset-lg-3">
+            <div className="fs-12 text-muted mb-3">At least 12 characters.</div>
+            <SubmitButton className="btn btn-primary"><i className="feather-lock me-2"></i>{has ? "Change password" : "Add password"}</SubmitButton>
+          </div></div>
+        </ActionForm>
+      </Section>
+    </div>
+  );
 }
 
 function Security({ data }: { data: Data }) {
