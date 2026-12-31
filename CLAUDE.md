@@ -242,6 +242,11 @@ answers in `docs/build-specs/stub-modules-decisions.md`. Rules that outlive the 
 - Worker-model slices replicate the Contacts/CRM exemplar from a build spec in
   `docs/build-specs/`; ambiguity stops the slice and escalates — never improvise.
 - Schema changes are numbered migrations in `db/`, run in order as postgres.
+- The Help Desk with every grant (the owner, 2026-12-31, db/199): an AFTER INSERT trigger on `application_access`
+  (`application_access_help_desk()`) gives the grantee of any new grant — person, department or a site's residents, never an
+  agent — the Help Desk as Requester (`user`) unless they already hold an unrevoked Help Desk grant; logged as
+  `application_access.grant` on the Help Desk; it never blocks the grant that caused it. New grants only; revoking the other
+  grant does not take the Help Desk back.
 
 ## Environment facts (this server)
 
